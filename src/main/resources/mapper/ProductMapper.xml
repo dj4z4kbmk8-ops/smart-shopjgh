@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.smartshop.mapper.ProductMapper">
+
+    <!-- 动态多条件组合查询：按分类 / 按商品名称模糊搜索 / 按价格区间 -->
+    <select id="findByCondition" resultType="com.smartshop.entity.Product">
+        SELECT p.*, c.name AS cat_name
+        FROM product p
+        LEFT JOIN category c ON p.cat_id = c.id
+        <where>
+            <if test="name != null and name != ''">
+                AND p.name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="catId != null">
+                AND p.cat_id = #{catId}
+            </if>
+            <if test="minPrice != null">
+                AND p.price &gt;= #{minPrice}
+            </if>
+            <if test="maxPrice != null">
+                AND p.price &lt;= #{maxPrice}
+            </if>
+        </where>
+        ORDER BY p.id DESC
+    </select>
+
+</mapper>

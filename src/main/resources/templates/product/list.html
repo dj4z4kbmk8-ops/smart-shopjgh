@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>商品列表</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="page-container">
+
+    <h3>📱 商品列表</h3>
+
+    <!-- 成功提示 -->
+    <div th:if="${msg}" class="alert alert-success" th:text="${msg}"></div>
+
+    <!-- ★ 搜索表单 ★ -->
+    <div class="search-box">
+        <form th:action="@{/product/list}" method="get">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>商品名称</label>
+                    <input type="text" name="name" th:value="${name}" placeholder="模糊搜索...">
+                </div>
+                <div class="form-group">
+                    <label>分类</label>
+                    <select name="catId">
+                        <option value="">全部</option>
+                        <option th:each="cat : ${categories}"
+                                th:value="${cat.id}"
+                                th:text="${cat.name}"
+                                th:selected="${catId != null && catId == cat.id}">
+                        </option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>最低价</label>
+                    <input type="number" step="0.1" name="minPrice" th:value="${minPrice}" placeholder="¥">
+                </div>
+                <div class="form-group">
+                    <label>最高价</label>
+                    <input type="number" step="0.1" name="maxPrice" th:value="${maxPrice}" placeholder="¥">
+                </div>
+                <div class="form-group" style="align-self: flex-end;">
+                    <button type="submit" class="btn btn-primary">🔍 搜索</button>
+                    <a th:href="@{/product/list}" class="btn btn-secondary">重置</a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- 数据表格 -->
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>图片</th>
+                <th>名称</th>
+                <th>分类</th>
+                <th>价格</th>
+                <th>发布日期</th>
+                <th sec:authorize="hasRole('admin')">操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="p : ${page.list}">
+                <td th:text="${p.id}">1</td>
+                <td>
+                    <img th:src="${p.photoUrl}" alt="商品图"
+                         onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2260%22 height=%2260%22><rect fill=%22%23ddd%22 width=%2260%22 height=%2260%22/><text x=%2212%22 y=%2235%22 fill=%22%23999%22 font-size=%2212%22>无图片</text></svg>'"
+                         style="width:60px; height:60px; object-fit:cover; border-radius:4px;">
+                </td>
+                <td th:text="${p.name}">商品名</td>
+                <td th:text="${p.catName}">分类</td>
+                <td th:text="'¥' + ${p.price}">¥0.00</td>
+                <td th:text="${#dates.format(p.releaseDate, 'yyyy-MM-dd')}">2024-01-01</td>
+                <td sec:authorize="hasRole('admin')">
+                    <a th:href="@{/product/edit/{id}(id=${p.id})}" class="btn btn-sm btn-primary">编辑</a>
+                    <a th:href="@{/product/delete/{id}(id=${p.id})}" class="btn btn-sm btn-danger"
+                       onclick="return confirm('确定删除该商品吗？')">删除</a>
+                </td>
+            </tr>
+            <tr th:if="${page.list == null or page.list.isEmpty()}">
+                <td colspan="7" style="text-align:center; padding:30px; color:#999;">暂无数据</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- ★ 分页导航 ★ -->
+    <div class="pagination" th:if="${page.pages > 0}">
+        <span>共 <strong th:text="${page.total}">0</strong> 条，第
+              <strong th:text="${page.pageNum}">1</strong> / <strong th:text="${page.pages}">1</strong> 页</span>
+
+        <div class="page-btns">
+            <!-- 首页：当前已是首页时显示禁用按钮，否则可点击 -->
+            <th:block th:if="${page.pageNum > 1}">
+                <a th:href="@{/product/list(pageNum=1, name=${name}, catId=${catId}, minPrice=${minPrice}, maxPrice=${maxPrice})}"
+                   class="btn btn-sm">首页</a>
+            </th:block>
+            <th:block th:unless="${page.pageNum > 1}">
+                <span class="btn btn-sm disabled">首页</span>
+            </th:block>
+
+            <!-- 上一页 -->
+            <th:block th:if="${page.pageNum > 1}">
+                <a th:href="@{/product/list(pageNum=${page.pageNum - 1}, name=${name}, catId=${catId}, minPrice=${minPrice}, maxPrice=${maxPrice})}"
+                   class="btn btn-sm">上一页</a>
+            </th:block>
+            <th:block th:unless="${page.pageNum > 1}">
+                <span class="btn btn-sm disabled">上一页</span>
+            </th:block>
+
+            <!-- 下一页 -->
+            <th:block th:if="${page.pageNum < page.pages}">
+                <a th:href="@{/product/list(pageNum=${page.pageNum + 1}, name=${name}, catId=${catId}, minPrice=${minPrice}, maxPrice=${maxPrice})}"
+                   class="btn btn-sm">下一页</a>
+            </th:block>
+            <th:block th:unless="${page.pageNum < page.pages}">
+                <span class="btn btn-sm disabled">下一页</span>
+            </th:block>
+
+            <!-- 尾页 -->
+            <th:block th:if="${page.pageNum < page.pages}">
+                <a th:href="@{/product/list(pageNum=${page.pages}, name=${name}, catId=${catId}, minPrice=${minPrice}, maxPrice=${maxPrice})}"
+                   class="btn btn-sm">尾页</a>
+            </th:block>
+            <th:block th:unless="${page.pageNum < page.pages}">
+                <span class="btn btn-sm disabled">尾页</span>
+            </th:block>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

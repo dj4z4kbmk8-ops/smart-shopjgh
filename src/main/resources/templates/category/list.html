@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>分类管理</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="page-container">
+
+    <h3>📂 分类管理</h3>
+
+    <div th:if="${msg}" class="alert alert-success" th:text="${msg}"></div>
+
+    <div style="margin-bottom:15px;">
+        <a th:href="@{/category/add}" class="btn btn-primary">➕ 新增分类</a>
+    </div>
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>分类名称</th>
+                <th>描述</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="c : ${categories}">
+                <td th:text="${c.id}">1</td>
+                <td th:text="${c.name}">分类名</td>
+                <td th:text="${c.descp}">描述</td>
+                <td>
+                    <a th:href="@{/category/edit/{id}(id=${c.id})}" class="btn btn-sm btn-primary">编辑</a>
+                    <a th:href="@{/category/delete/{id}(id=${c.id})}" class="btn btn-sm btn-danger"
+                       onclick="return confirm('确定删除该分类吗？')">删除</a>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+</div>
+</body>
+</html>

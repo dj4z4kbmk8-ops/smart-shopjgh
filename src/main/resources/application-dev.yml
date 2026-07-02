@@ -1,0 +1,27 @@
+spring:
+  datasource:
+    url: jdbc:mysql://129.204.142.57:3306/smart_shop_jgh?sslMode=DISABLED&serverTimezone=Asia/Shanghai&characterEncoding=UTF-8&allowPublicKeyRetrieval=true
+    username: root
+    password: 'Bigdata22!'
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      initialization-fail-timeout: 30000
+  redis:
+    host: localhost
+    port: 6379
+    timeout: 3000ms
+    lettuce:
+      pool:
+        max-active: 8
+        max-idle: 8
+        min-idle: 0
+        max-wait: '-1ms'
+
+logging:
+  level:
+    com.smartshop.mapper: debug
+    com.smartshop.service: debug
+    com.zaxxer.hikari: debug
+
+upload:
+  path: ${user.dir}/upload

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>智慧商品信息管理系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: "Microsoft YaHei", sans-serif; }
+
+        /* 顶部标题栏 */
+        .header {
+            height: 60px;
+            background: #2c3e50;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+        }
+        .header h1 { font-size: 20px; }
+        .header .user-info { font-size: 14px; }
+        .header .user-info a {
+            color: #bdc3c7;
+            text-decoration: none;
+            margin-left: 12px;
+        }
+        .header .user-info a:hover { color: #fff; }
+
+        /* 主体区域 */
+        .main-area {
+            display: flex;
+            height: calc(100vh - 60px);
+        }
+
+        /* 左侧导航 */
+        .sidebar {
+            width: 200px;
+            background: #34495e;
+            padding-top: 10px;
+        }
+        .sidebar a {
+            display: block;
+            color: #bdc3c7;
+            text-decoration: none;
+            padding: 14px 24px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .sidebar a:hover {
+            background: #2c3e50;
+            color: #fff;
+        }
+        .sidebar .nav-title {
+            color: #7f8c8d;
+            padding: 16px 24px 8px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* 右侧内容区（iframe） */
+        .content {
+            flex: 1;
+            background: #ecf0f1;
+        }
+        .content iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 顶部标题 -->
+    <div class="header">
+        <h1>📦 智慧商品信息管理系统</h1>
+        <div class="user-info">
+            欢迎，<strong sec:authentication="name">用户</strong>
+            <span sec:authorize="hasRole('admin')" style="color:#f39c12;">[管理员]</span>
+            <span sec:authorize="hasRole('normal')" style="color:#3498db;">[普通用户]</span>
+            <a th:href="@{/logout}" href="#">退出登录</a>
+        </div>
+    </div>
+
+    <!-- 主体 -->
+    <div class="main-area">
+        <!-- 左侧导航 — 动态权限菜单 -->
+        <div class="sidebar">
+            <div class="nav-title">📋 菜单导航</div>
+
+            <a href="/welcome" target="mainFrame">🏠 系统首页</a>
+            <a href="/product/list" target="mainFrame">📱 商品列表</a>
+
+            <!-- ★ 阶段四：仅管理员可见的菜单 ★ -->
+            <div sec:authorize="hasRole('admin')">
+                <div class="nav-title">🔧 高级管理</div>
+                <a href="/product/add" target="mainFrame">➕ 添加商品</a>
+                <a href="/category/list" target="mainFrame">📂 分类管理</a>
+            </div>
+        </div>
+
+        <!-- 右侧内容区 — iframe加载子页面 -->
+        <div class="content">
+            <iframe name="mainFrame" src="/welcome"></iframe>
+        </div>
+    </div>
+
+</body>
+</html>
